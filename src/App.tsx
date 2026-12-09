@@ -78,6 +78,43 @@ export function App() {
     }
   }
 
+
+async function handleDisconnectWallet() {
+    setBusyAction('Disconnecting wallet...');
+    setStatusMessage('');
+    try {
+      const ethereum = (
+        window as {
+          ethereum?: {
+            request?: (args: { method: string; params?: unknown[] }) => Promise<unknown>;
+          };
+        }
+      ).ethereum;
+
+      if (ethereum?.request) {
+        try {
+          await ethereum.request({
+            method: 'wallet_revokePermissions',
+            params: [{ eth_accounts: {} }],
+          });
+        } catch {
+          // Some wallets do not support wallet_revokePermissions; proceed with clearing local app state
+        }
+      }
+
+      setAccount(null);
+      setChainId(null);
+      setState(null);
+      setMyWinStatus(null);
+      setStatusMessage('Wallet disconnected.');
+    } catch (err) {
+      setStatusMessage(`Error: ${formatTxError(err)}`);
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+
 async function handleStartRound() {
     if (!account) return;
     setBusyAction('Starting new round...');
@@ -189,18 +226,27 @@ async function handleDrawAndSettle() {
     <main style={{ maxWidth: 680, margin: '40px auto', padding: 24, fontFamily: 'sans-serif' }}>
       <h1>LotteryGame (Base Sepolia)</h1>
 
-      <section style={{ marginBottom: 20 }}>
+<section style={{ marginBottom: 20 }}>
         <button onClick={handleConnectWallet} disabled={busyAction !== null}>
           {account ? `Connected: ${account.slice(0, 6)}...${account.slice(-4)}` : 'Connect Wallet'}
         </button>
         {account && (
-          <button
-            onClick={() => refreshState(account)}
-            disabled={busyAction !== null}
-            style={{ marginLeft: 8 }}
-          >
-            Refresh State
-          </button>
+          <>
+            <button
+              onClick={() => refreshState(account)}
+              disabled={busyAction !== null}
+              style={{ marginLeft: 8 }}
+            >
+              Refresh State
+            </button>
+            <button
+              onClick={handleDisconnectWallet}
+              disabled={busyAction !== null}
+              style={{ marginLeft: 8 }}
+            >
+              Disconnect
+            </button>
+          </>
         )}
         {isWrongNetwork && (
           <p style={{ color: 'crimson' }}>
@@ -208,6 +254,8 @@ async function handleDrawAndSettle() {
           </p>
         )}
       </section>
+
+
 
       {state && (
         <section
