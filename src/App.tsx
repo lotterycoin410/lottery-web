@@ -226,6 +226,24 @@ async function handleDrawAndSettle() {
     <main style={{ maxWidth: 680, margin: '40px auto', padding: 24, fontFamily: 'sans-serif' }}>
       <h1>LotteryGame (Base Sepolia)</h1>
 
+<div
+        style={{
+          backgroundColor: '#fff8e6',
+          border: '1px solid #f0c36d',
+          borderRadius: 8,
+          padding: '10px 14px',
+          marginBottom: 20,
+          fontSize: 14,
+        }}
+      >
+        <strong>Notice:</strong> Wallets may show a phishing or unverified site warning on new
+        Vercel or testnet URLs. This DApp runs on <strong>Base Sepolia</strong> testnet—always check
+        the URL and transaction details before signing.
+      </div>
+
+
+
+
 <section style={{ marginBottom: 20 }}>
         <button onClick={handleConnectWallet} disabled={busyAction !== null}>
           {account ? `Connected: ${account.slice(0, 6)}...${account.slice(-4)}` : 'Connect Wallet'}
